@@ -11,6 +11,8 @@ jobs:
           image: kivy/buildozer:latest
           options: -v ${{ github.workspace }}:/home/user/hostcwd
           run: |
+            SDK="$HOME/.buildozer/android/platform/android-sdk"
+            yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;37.0.0" "platform-tools"
             buildozer -v android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
