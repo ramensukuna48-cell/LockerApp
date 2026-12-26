@@ -13,13 +13,13 @@ jobs:
           sudo apt update
           sudo apt install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
           pip install buildozer cython==0.29.33
-      - name: Link SDK for buildozer
+      - name: Fix sdkmanager path for buildozer
         run: |
           SDK="$HOME/.buildozer/android/platform/android-sdk"
-          mkdir -p "$SDK/tools/bin" "$SDK/cmdline-tools"
-          ln -sf "$ANDROID_HOME/tools/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
-          ln -sf "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "$SDK/cmdline-tools/latest/bin/sdkmanager" 2>/dev/null || true
-          yes | sdkmanager --sdk_root="$SDK" "build-tools;37.0.0" "platform-tools" || true
+          mkdir -p "$SDK/tools/bin"
+          cp "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
+          chmod +x "$SDK/tools/bin/sdkmanager"
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;37.0.0" "platform-tools"
       - run: buildozer -v android debug
       - uses: actions/upload-artifact@v4
         with:
