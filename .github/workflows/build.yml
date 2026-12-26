@@ -18,7 +18,7 @@ jobs:
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip -O /tmp/cmdline-tools.zip
           unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
           mkdir -p "$SDK/cmdline-tools"
-          mv /tmp/cmdline-tools/cmdline-tools "$SDK/cmdline-tools/latest"
+          mv /tmp/cmdline-tools "$SDK/cmdline-tools/latest"
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" "build-tools;37.0.0"
       - run: buildozer -v android debug
       - uses: actions/upload-artifact@v4
