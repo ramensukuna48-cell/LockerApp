@@ -38,6 +38,8 @@ jobs:
             chmod +x "$SDK/build-tools/38.0.0rc2/aidl"
           fi
       - run: buildozer -v android debug
+        env:
+          ACLOCAL_PATH: /usr/share/aclocal:/usr/local/share/aclocal
       - uses: actions/upload-artifact@v4
         with:
           name: apk
