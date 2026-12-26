@@ -1,5 +1,3 @@
-# main.py — локер для Android/desktop на Kivy
-
 from kivy.app import App
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
@@ -23,18 +21,17 @@ class LockerRoot(BoxLayout):
 
         Window.clearcolor = (0.12, 0.12, 0.12, 1)
 
-        title = Label(
+        self.add_widget(Label(
             text="[b]Система заблокирована[/b]",
             markup=True,
             font_size=sp(28),
             color=(0.83, 0.18, 0.18, 1),
             size_hint=(1, None),
             height=dp(60),
-        )
-        self.add_widget(title)
+        ))
 
         self.add_widget(Label(
-            text="За кодом писать сюда @l_home_l",
+            text="Введите код для продолжения:",
             font_size=sp(16),
             color=(1, 1, 1, 1),
             size_hint=(1, None),
@@ -85,7 +82,6 @@ class LockerRoot(BoxLayout):
 
         if platform == "android":
             Window.bind(on_keyboard=self._on_key)
-            Clock.schedule_once(self._apply_android_flags, 0.5)
 
         Clock.schedule_once(self._focus_input, 0.3)
 
@@ -99,41 +95,6 @@ class LockerRoot(BoxLayout):
         if key == 27:
             return True
         return False
-
-    def _apply_android_flags(self, dt):
-        if platform != "android":
-            return
-        try:
-            from jnius import autoclass
-            PythonActivity = autoclass("org.kivy.android.PythonActivity")
-            activity = PythonActivity.mActivity
-            window = activity.getWindow()
-
-            LayoutParams = autoclass("android.view.WindowManager$LayoutParams")
-            FLAG_KEEP_SCREEN_ON = 128
-            FLAG_SHOW_WHEN_LOCKED = 524288
-            FLAG_TURN_SCREEN_ON = 2097152
-            window.addFlags(
-                FLAG_KEEP_SCREEN_ON | FLAG_SHOW_WHEN_LOCKED | FLAG_TURN_SCREEN_ON
-            )
-
-            decor = window.getDecorView()
-            SYSTEM_UI_FLAG_IMMERSIVE_STICKY = 0x00001000
-            SYSTEM_UI_FLAG_LAYOUT_STABLE = 0x00000100
-            SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION = 0x00000200
-            SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN = 0x00000400
-            SYSTEM_UI_FLAG_HIDE_NAVIGATION = 0x00000002
-            SYSTEM_UI_FLAG_FULLSCREEN = 0x00000004
-            decor.setSystemUiVisibility(
-                SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                | SYSTEM_UI_FLAG_LAYOUT_STABLE
-                | SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                | SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                | SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                | SYSTEM_UI_FLAG_FULLSCREEN
-            )
-        except Exception as e:
-            print("android flags error:", e)
 
     def _on_unlock(self, instance):
         entered = self.code_input.text.strip()
