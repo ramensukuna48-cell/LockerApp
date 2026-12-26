@@ -16,11 +16,25 @@ jobs:
         run: |
           SDK="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK/tools/bin" "$SDK/build-tools/38.0.0rc2"
-          wget -q https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip -O /tmp/cmdline-tools.zip
+          
+          # Скачиваем с флагом -L (редиректы) и без тишины, чтобы видеть ошибки
+          wget -L https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip -O /tmp/cmdline-tools.zip
           unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
-          cp -r /tmp/cmdline-tools/* "$SDK/tools/"
-          chmod +x "$SDK/tools/bin/sdkmanager"
-          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;34.0.0" "platforms;android-33" "platform-tools" || true
+          
+          # Если внутри есть папка cmdline-tools, копируем из неё, иначе всё подряд
+          if [ -d "/tmp/cmdline-tools/cmdline-tools" ]; then
+            cp -r /tmp/cmdline-tools/cmdline-tools/* "$SDK/tools/"
+          else
+            cp -r /tmp/cmdline-tools/* "$SDK/tools/"
+          fi
+          
+          # Создаём ссылку и даём права (только если файл существует)
+          if [ -f "$SDK/tools/bin/sdkmanager" ]; then
+            chmod +x "$SDK/tools/bin/sdkmanager"
+            yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;34.0.0" "platforms;android-33" "platform-tools" || true
+          fi
+          
+          # Копируем aidl в фейковую папку, если нашли
           AIDL=$(find "$SDK" -name aidl -type f 2>/dev/null | head -n 1)
           if [ -n "$AIDL" ]; then
             cp "$AIDL" "$SDK/build-tools/38.0.0rc2/aidl"
