@@ -18,3 +18,5 @@ android.allow_backup = False
 [buildozer]
 log_level = 2
 warn_on_root = 1
+android.skip_update = True
+android.accept_sdk_license = True
