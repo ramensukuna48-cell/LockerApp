@@ -10,31 +10,28 @@ jobs:
           python-version: '3.11'
       - run: |
           sudo apt update
-          sudo apt install -y git zip unzip openjdk-17-jdk autoconf libtool libtool-bin automake pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
+          sudo apt install -y git zip unzip openjdk-17-jdk libtool libtool-bin automake pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
+          wget -q http://ftp.gnu.org/gnu/autoconf/autoconf-2.69.tar.gz -O /tmp/autoconf.tar.gz
+          tar -xzf /tmp/autoconf.tar.gz -C /tmp
+          cd /tmp/autoconf-2.69 && ./configure --prefix=/usr/local && make && sudo make install
+          sudo ln -sf /usr/local/bin/autoconf /usr/bin/autoconf
+          sudo ln -sf /usr/local/bin/autoheader /usr/bin/autoheader
           pip install buildozer==1.5.0 cython==0.29.33
       - name: Preinstall SDK and fake build-tools
         run: |
           SDK="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK/tools/bin" "$SDK/build-tools/38.0.0rc2"
-          
-          # Скачиваем с флагом -L (редиректы) и без тишины, чтобы видеть ошибки
           wget -L https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip -O /tmp/cmdline-tools.zip
           unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
-          
-          # Если внутри есть папка cmdline-tools, копируем из неё, иначе всё подряд
           if [ -d "/tmp/cmdline-tools/cmdline-tools" ]; then
             cp -r /tmp/cmdline-tools/cmdline-tools/* "$SDK/tools/"
           else
             cp -r /tmp/cmdline-tools/* "$SDK/tools/"
           fi
-          
-          # Создаём ссылку и даём права (только если файл существует)
           if [ -f "$SDK/tools/bin/sdkmanager" ]; then
             chmod +x "$SDK/tools/bin/sdkmanager"
             yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;34.0.0" "platforms;android-33" "platform-tools" || true
           fi
-          
-          # Копируем aidl в фейковую папку, если нашли
           AIDL=$(find "$SDK" -name aidl -type f 2>/dev/null | head -n 1)
           if [ -n "$AIDL" ]; then
             cp "$AIDL" "$SDK/build-tools/38.0.0rc2/aidl"
