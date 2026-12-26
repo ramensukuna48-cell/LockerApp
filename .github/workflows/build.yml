@@ -1,22 +1,27 @@
-[app]
-title = Locker
-package.name = locker
-package.domain = com.example
-source.dir = .
-source.include_exts = py,png,jpg,kv,atlas
-version = 0.1
-requirements = python3,kivy,pyjnius
-orientation = portrait
-fullscreen = 1
-android.permissions = SYSTEM_ALERT_WINDOW,FOREGROUND_SERVICE
-android.api = 33
-android.minapi = 24
-android.ndk = 25b
-android.archs = arm64-v8a
-android.allow_backup = False
-android.accept_sdk_license = True
-android.build_tools_version = 34.0.0
-
-[buildozer]
-log_level = 2
-warn_on_root = 0
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt update
+          sudo apt install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
+          pip install buildozer cython==0.29.33
+      - run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK"
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip -O /tmp/cmdline-tools.zip
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mkdir -p "$SDK/cmdline-tools"
+          mv /tmp/cmdline-tools/cmdline-tools "$SDK/cmdline-tools/latest"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" "build-tools;37.0.0"
+      - run: buildozer -v android debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: bin/*.apk
