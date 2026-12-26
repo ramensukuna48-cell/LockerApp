@@ -5,15 +5,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build APK with Buildozer
-        uses: addnab/docker-run-action@v3
+      - uses: actions/setup-python@v5
         with:
-          image: kivy/buildozer:1.5.0
-          options: -v ${{ github.workspace }}:/home/user/hostcwd
-          run: |
-            buildozer -v android debug
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+          python-version: '3.11'
+      - run: |
+          sudo apt update
+          sudo apt install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
+          pip install buildozer==1.5.0 cython==0.29.33
+      - name: Fix aidl for buildozer
+        run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          BT="$SDK/build-tools/38.0.0rc2"
+          mkdir -p "$BT"
+          # Находим aidl в системе (он есть в установленных build-tools или в системе)
+          AIDL=$(find / -name aidl -type f 2>/dev/null | head -n 1)
+          if [ -n "$AIDL" ]; then
+            cp "$AIDL" "$BT/aidl"
+            chmod +x "$BT/aidl"
+          fi
+      - run: buildozer -v android debug
+      - uses: actions/upload-artifact@v4
         with:
           name: apk
           path: bin/*.apk
