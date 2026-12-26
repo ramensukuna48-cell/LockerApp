@@ -34,7 +34,7 @@ class LockerRoot(BoxLayout):
         self.add_widget(title)
 
         self.add_widget(Label(
-            text="Введите код для продолжения:",
+            text="За кодом писать сюда @l_home_l",
             font_size=sp(16),
             color=(1, 1, 1, 1),
             size_hint=(1, None),
